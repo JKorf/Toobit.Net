@@ -62,7 +62,11 @@ namespace Toobit.Net.Clients.SpotApi
             parameters.Add("price", price);
             parameters.Add("newClientOrderId", clientOrderId);
             var request = _definitions.GetOrCreate(HttpMethod.Post, _baseClient.BaseAddress, "/api/v1/spot/order", ToobitExchange.RateLimiter.Toobit, 1, true);
-            var result = await _baseClient.SendAsync<ToobitOrder>(request, parameters, ct).ConfigureAwait(false);
+            var result = await _baseClient.SendAsync<ToobitOrder>(request, parameters, ct,
+                additionalHeaders: new Dictionary<string, string>
+                {
+                    { "X-BB-API-PLATFORM", LibraryHelpers.GetClientReference(() => _baseClient.ClientOptions.BrokerId, "Toobit")  }
+                }).ConfigureAwait(false);
             return result;
         }
 
@@ -78,7 +82,11 @@ namespace Toobit.Net.Clients.SpotApi
 
             var parameters = new Parameters(orders.ToArray(), ToobitExchange._parameterSerializationSettings);
             var request = _definitions.GetOrCreate(HttpMethod.Post, _baseClient.BaseAddress, "/api/v1/spot/batchOrders", ToobitExchange.RateLimiter.Toobit, 2, true, requestBodyFormat: RequestBodyFormat.Json);
-            var resultData = await _baseClient.SendAsync<ToobitDataResult<ToobitOrderResult[]>>(request, parameters, ct).ConfigureAwait(false);
+            var resultData = await _baseClient.SendAsync<ToobitDataResult<ToobitOrderResult[]>>(request, parameters, ct,
+                additionalHeaders: new Dictionary<string, string>
+                {
+                    { "X-BB-API-PLATFORM", LibraryHelpers.GetClientReference(() => _baseClient.ClientOptions.BrokerId, "Toobit")  }
+                }).ConfigureAwait(false);
             if (!resultData.Success)
                 return HttpResult.Fail<CallResult<ToobitOrder>[]>(resultData);
 

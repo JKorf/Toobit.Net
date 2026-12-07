@@ -9,6 +9,7 @@ using CryptoExchange.Net.Objects.Errors;
 using CryptoExchange.Net.SharedApis;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Threading;
@@ -28,6 +29,7 @@ namespace Toobit.Net.Clients.UsdtFuturesApi
 
         protected override ErrorMapping ErrorMapping => ToobitErrors.Errors;
         protected override IRestMessageHandler MessageHandler { get; } = new ToobitRestMessageHandler(ToobitErrors.Errors);
+        internal new ToobitRestOptions ClientOptions => (ToobitRestOptions)base.ClientOptions;
 
         #endregion
 
@@ -71,9 +73,14 @@ namespace Toobit.Net.Clients.UsdtFuturesApi
             return result;
         }
 
-        internal async Task<HttpResult<T>> SendAsync<T>(RequestDefinition definition, Parameters? parameters, CancellationToken cancellationToken, int? weight = null) where T : class
+        internal async Task<HttpResult<T>> SendAsync<T>(
+            RequestDefinition definition,
+            Parameters? parameters,
+            CancellationToken cancellationToken, 
+            int? weight = null,
+            Dictionary<string, string>? additionalHeaders = null) where T : class
         {
-            var result = await base.SendAsync<T>(definition, parameters, cancellationToken, null, weight).ConfigureAwait(false);
+            var result = await base.SendAsync<T>(definition, parameters, cancellationToken, additionalHeaders, weight).ConfigureAwait(false);
 
             // Optional response checking
 

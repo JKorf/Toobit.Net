@@ -41,9 +41,15 @@ namespace Toobit.Net.Objects.Options
         /// </summary>
         public RestApiOptions SpotOptions { get; private set; } = new RestApiOptions();
 
+        /// <summary>
+        /// Broker id setting
+        /// </summary>
+        public string? BrokerId { get; set; }
+
         internal ToobitRestOptions Set(ToobitRestOptions targetOptions)
         {
             targetOptions = base.Set<ToobitRestOptions>(targetOptions);
+            targetOptions.BrokerId = BrokerId;
             targetOptions.ReceiveWindow = ReceiveWindow;
             targetOptions.UsdtFuturesOptions = UsdtFuturesOptions.Set(targetOptions.UsdtFuturesOptions);
             targetOptions.SpotOptions = SpotOptions.Set(targetOptions.SpotOptions);

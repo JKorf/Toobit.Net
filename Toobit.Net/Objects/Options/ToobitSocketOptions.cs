@@ -44,11 +44,16 @@ namespace Toobit.Net.Objects.Options
         /// </summary>
         public SocketApiOptions SpotOptions { get; private set; } = new SocketApiOptions();
 
+        /// <summary>
+        /// Broker id setting
+        /// </summary>
+        public string? BrokerId { get; set; }
 
         internal ToobitSocketOptions Set(ToobitSocketOptions targetOptions)
         {
             targetOptions = base.Set<ToobitSocketOptions>(targetOptions);
             targetOptions.SubscribeMaxWaitForError = SubscribeMaxWaitForError;
+            targetOptions.BrokerId = BrokerId;
             targetOptions.UsdtFuturesOptions = UsdtFuturesOptions.Set(targetOptions.UsdtFuturesOptions);
             targetOptions.SpotOptions = SpotOptions.Set(targetOptions.SpotOptions);
             return targetOptions;

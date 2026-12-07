@@ -51,8 +51,13 @@ namespace Toobit.Net.Clients.UsdtFuturesApi
             parameters.Add("slTriggerBy", stopLossTriggerType);
             parameters.Add("slLimitPrice", stopLossLimitPrice);
             parameters.Add("slOrderType", stopLossOrderType);
+
             var request = _definitions.GetOrCreate(HttpMethod.Post, _baseClient.BaseAddress, "/api/v1/futures/order", ToobitExchange.RateLimiter.Toobit, 1, true);
-            var result = await _baseClient.SendAsync<ToobitFuturesOrder>(request, parameters, ct).ConfigureAwait(false);
+            var result = await _baseClient.SendAsync<ToobitFuturesOrder>(request, parameters, ct,
+                additionalHeaders: new Dictionary<string, string>
+                {
+                    { "X-BB-API-PLATFORM", LibraryHelpers.GetClientReference(() => _baseClient.ClientOptions.BrokerId, "Toobit")  }
+                }).ConfigureAwait(false);
             return result;
         }
 
@@ -68,7 +73,11 @@ namespace Toobit.Net.Clients.UsdtFuturesApi
 
             var parameters = new Parameters(orders.ToArray(), ToobitExchange._parameterSerializationSettings);
             var request = _definitions.GetOrCreate(HttpMethod.Post, _baseClient.BaseAddress, "/api/v1/futures/batchOrders", ToobitExchange.RateLimiter.Toobit, 2, true, requestBodyFormat: RequestBodyFormat.Json);
-            var resultData = await _baseClient.SendAsync<ToobitDataResult<ToobitFuturesOrderResult[]>>(request, parameters, ct).ConfigureAwait(false);
+            var resultData = await _baseClient.SendAsync<ToobitDataResult<ToobitFuturesOrderResult[]>>(request, parameters, ct,
+                additionalHeaders: new Dictionary<string, string>
+                {
+                    { "X-BB-API-PLATFORM", LibraryHelpers.GetClientReference(() => _baseClient.ClientOptions.BrokerId, "Toobit")  }
+                }).ConfigureAwait(false);
             if (!resultData.Success)
                 return HttpResult.Fail<CallResult<ToobitFuturesOrder>[]>(resultData);
 

@@ -16,6 +16,7 @@ using CryptoExchange.Net.Objects.Errors;
 using CryptoExchange.Net.Converters.MessageParsing.DynamicConverters;
 using Toobit.Net.Clients.MessageHandlers;
 using System.Net.Http.Headers;
+using System.Collections.Generic;
 
 namespace Toobit.Net.Clients.SpotApi
 {
@@ -27,6 +28,7 @@ namespace Toobit.Net.Clients.SpotApi
 
         protected override ErrorMapping ErrorMapping => ToobitErrors.Errors;
         protected override IRestMessageHandler MessageHandler { get; } = new ToobitRestMessageHandler(ToobitErrors.Errors);
+        internal new ToobitRestOptions ClientOptions => (ToobitRestOptions)base.ClientOptions;
         #endregion
 
         #region Api clients
@@ -70,9 +72,14 @@ namespace Toobit.Net.Clients.SpotApi
         }
 
 
-        internal async Task<HttpResult<T>> SendAsync<T>(RequestDefinition definition, Parameters? parameters, CancellationToken cancellationToken, int? weight = null) where T : class
+        internal async Task<HttpResult<T>> SendAsync<T>(
+            RequestDefinition definition,
+            Parameters? parameters,
+            CancellationToken cancellationToken,
+            int? weight = null,
+            Dictionary<string, string>? additionalHeaders = null) where T : class
         {
-            var result = await base.SendAsync<T>(definition, parameters, cancellationToken, null, weight).ConfigureAwait(false);
+            var result = await base.SendAsync<T>(definition, parameters, cancellationToken, additionalHeaders, weight).ConfigureAwait(false);
             return result;
         }
 
