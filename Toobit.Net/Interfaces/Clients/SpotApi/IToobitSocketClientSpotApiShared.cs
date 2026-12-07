@@ -28,7 +28,8 @@ namespace Toobit.Net.Interfaces.Clients.SpotApi
         ISubscribeOrderBookSocket,
         ISubscribeBalancesSocket,
         ISubscribeSpotOrdersSocket,
-        ISubscribeUserTradesSocket
+        ISubscribeUserTradesSocket,
+        ISubscribeIncrementalOrderBookSocket
     {
     }
 }

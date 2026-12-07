@@ -30,6 +30,7 @@ namespace Toobit.Net.Interfaces.Clients.UsdtFuturesApi
         ISubscribeOrderBookSocket,
         ISubscribeFuturesOrdersSocket,
         ISubscribePositionsSocket,
-        ISubscribeUserTradesSocket
+        ISubscribeUserTradesSocket,
+        ISubscribeIncrementalOrderBookSocket
     { }
 }

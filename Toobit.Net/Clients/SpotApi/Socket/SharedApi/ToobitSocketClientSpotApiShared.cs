@@ -41,7 +41,8 @@ namespace Toobit.Net.Clients.SpotApi
                 SubscribeOrderBookOptions,
                 SubscribeBalanceOptions,
                 SubscribeSpotOrderOptions,
-                SubscribeUserTradeOptions
+                SubscribeUserTradeOptions,
+                SubscribeIncrementalOrderBookOptions
                 );
         }
 

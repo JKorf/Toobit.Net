@@ -43,7 +43,8 @@ namespace Toobit.Net.Clients.UsdtFuturesApi
                 SubscribeOrderBookOptions,
                 SubscribeFuturesOrderOptions,
                 SubscribePositionOptions,
-                SubscribeUserTradeOptions
+                SubscribeUserTradeOptions,
+                SubscribeIncrementalOrderBookOptions
                 );
         }
 
