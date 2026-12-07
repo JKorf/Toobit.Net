@@ -42,7 +42,11 @@ namespace Toobit.Net.Objects.Sockets.Subscriptions
                 MessageRoute.CreateForEvent<ToobitAccountUpdate[]>("outboundContractAccountInfo", HandleAccountInfo),
                 MessageRoute.CreateForEvent<ToobitPositionUpdate[]>("outboundContractPositionInfo", HandlePositionUpdate),
                 MessageRoute.CreateForEvent<ToobitFuturesOrderUpdate[]>("contractExecutionReport", HandleOrderUpdate),
-                MessageRoute.CreateForEvent<ToobitUserTradeUpdate[]>("ticketInfo", HandleUserTradeUpdate)
+                MessageRoute.CreateForEvent<ToobitUserTradeUpdate[]>("ticketInfo", HandleUserTradeUpdate),
+                
+                // Also register futures routes to prevent warnings for futures messages being received on the spot socket
+                MessageRoute.CreateForEvent<ToobitAccountUpdate[]>("outboundAccountInfo", (_, _, _, _) => CallResult.Ok()),
+                MessageRoute.CreateForEvent<ToobitOrderUpdate[]>("executionReport", (_, _, _, _) => CallResult.Ok()),
                 ]);
         }
 
@@ -87,12 +91,18 @@ namespace Toobit.Net.Objects.Sockets.Subscriptions
 
         public CallResult HandleUserTradeUpdate(SocketConnection connection, DateTime receiveTime, string? originalData, ToobitUserTradeUpdate[] message)
         {
+            // Spot symbols: ETHUSDT, BTCUSDT, etc.
+            // Futures symbols: BTC-SWAP-USDT, ETH-SWAP-USDT, etc.
+            var futuresTrades = message.Where(x => x.Symbol.Contains("-")).ToArray();
+            if (futuresTrades.Length == 0)
+                return CallResult.Ok();
+
             DateTime? timestamp = message.Length > 0 ? message.Max(x => x.EventTime) : null;
             if (timestamp != null)
                 _client.UpdateTimeOffset(timestamp.Value);
 
             _userTradeHandler?.Invoke(
-                    new DataEvent<ToobitUserTradeUpdate[]>(ToobitExchange.ExchangeName, message, receiveTime, originalData)
+                    new DataEvent<ToobitUserTradeUpdate[]>(ToobitExchange.ExchangeName, futuresTrades, receiveTime, originalData)
                         .WithStreamId("UserTrade")
                         .WithUpdateType(SocketUpdateType.Update)
                         .WithDataTimestamp(timestamp, _client.GetTimeOffset())
