@@ -222,6 +222,15 @@ Make a one time donation in a crypto currency of your choice. If you prefer to d
 Alternatively, sponsor me on Github using [Github Sponsors](https://github.com/sponsors/JKorf). 
 
 ## Release notes
+* Version 4.10.0 - 08 Dec 2026
+    * Updated CryptoExchange.Net to v13.6.0
+    * Added BrokerId option
+    * Added Shared API SubscribeIncrementalOrderBookOptions implementation
+    * Added ToobitClientOrderBookFactory and IClientOrderBookFactory DI service
+    * Updated default Shared API order book limits to the max available limit
+    * Fixed warning logs user subscriptions
+    * Fixed user trade updates publishing on both spot and futures subscriptions
+
 * Version 4.9.0 - 27 Nov 2026
     * Updated CryptoExchange.Net to v13.4.0
 
