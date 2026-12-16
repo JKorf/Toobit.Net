@@ -37,7 +37,7 @@ namespace Toobit.Net.Clients.SpotApi
     internal partial class ToobitSocketClientSpotApi : SocketApiClient<ToobitEnvironment, ToobitAuthenticationProvider, ToobitCredentials>, IToobitSocketClientSpotApi
     {
         #region fields
-        private readonly ToobitSocketClientSpotSharedApi _sharedApi;
+        private readonly Lazy<ToobitSocketClientSpotSharedApi> _sharedApi;
 
         private readonly TimeSpan _waitForErrorTimeout;
 
@@ -76,7 +76,7 @@ namespace Toobit.Net.Clients.SpotApi
             _loggerFactory = loggerFactory;
             _waitForErrorTimeout = options.SubscribeMaxWaitForError;
 
-            _sharedApi = new ToobitSocketClientSpotSharedApi(this);
+            _sharedApi = new(() => new ToobitSocketClientSpotSharedApi(this));
 
             RegisterPeriodicQuery("Ping",
                 TimeSpan.FromSeconds(30),
@@ -291,9 +291,9 @@ namespace Toobit.Net.Clients.SpotApi
         }
 
         /// <inheritdoc />
-        public IToobitSocketClientSpotApiShared SharedClient => _sharedApi;
+        public IToobitSocketClientSpotApiShared SharedClient => _sharedApi.Value;
         /// <inheritdoc />
-        public IToobitSocketClientSpotSharedApi SharedApi => _sharedApi;
+        public IToobitSocketClientSpotSharedApi SharedApi => _sharedApi.Value;
 
         /// <inheritdoc />
         public override string FormatSymbol(string baseAsset, string quoteAsset, TradingMode tradingMode, DateTime? deliverDate = null)

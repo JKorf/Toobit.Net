@@ -24,7 +24,7 @@ namespace Toobit.Net.Clients.SpotApi
     internal partial class ToobitRestClientSpotApi : RestApiClient<ToobitEnvironment, ToobitAuthenticationProvider, ToobitCredentials>, IToobitRestClientSpotApi
     {
         #region fields 
-        private readonly ToobitRestClientSpotSharedApi _sharedApi;
+        private readonly Lazy<ToobitRestClientSpotSharedApi> _sharedApi;
 
         protected override ErrorMapping ErrorMapping => ToobitErrors.Errors;
         protected override IRestMessageHandler MessageHandler { get; } = new ToobitRestMessageHandler(ToobitErrors.Errors);
@@ -53,7 +53,7 @@ namespace Toobit.Net.Clients.SpotApi
             ExchangeData = new ToobitRestClientSpotApiExchangeData(_logger, this);
             Trading = new ToobitRestClientSpotApiTrading(_logger, this);
 
-            _sharedApi = new ToobitRestClientSpotSharedApi(this);
+            _sharedApi = new(() => new ToobitRestClientSpotSharedApi(this));
         }
         #endregion
 
@@ -92,9 +92,9 @@ namespace Toobit.Net.Clients.SpotApi
             => ToobitExchange.FormatSymbol(baseAsset, quoteAsset, tradingMode, deliverDate);
 
         /// <inheritdoc />
-        public IToobitRestClientSpotApiShared SharedClient => _sharedApi;
+        public IToobitRestClientSpotApiShared SharedClient => _sharedApi.Value;
         /// <inheritdoc />
-        public IToobitRestClientSpotSharedApi SharedApi => _sharedApi;
+        public IToobitRestClientSpotSharedApi SharedApi => _sharedApi.Value;
 
     }
 }

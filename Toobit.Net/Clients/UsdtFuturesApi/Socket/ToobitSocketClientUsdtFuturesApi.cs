@@ -38,7 +38,7 @@ namespace Toobit.Net.Clients.UsdtFuturesApi
     internal partial class ToobitSocketClientUsdtFuturesApi : SocketApiClient<ToobitEnvironment, ToobitAuthenticationProvider, ToobitCredentials>, IToobitSocketClientUsdtFuturesApi
     {
         #region fields
-        private readonly ToobitSocketClientUsdtFuturesSharedApi _sharedApi;
+        private readonly Lazy<ToobitSocketClientUsdtFuturesSharedApi> _sharedApi;
 
         private readonly TimeSpan _waitForErrorTimeout;
         private readonly ILoggerFactory? _loggerFactory;
@@ -75,7 +75,7 @@ namespace Toobit.Net.Clients.UsdtFuturesApi
             _loggerFactory = loggerFactory;
             _waitForErrorTimeout = options.SubscribeMaxWaitForError;
 
-            _sharedApi = new ToobitSocketClientUsdtFuturesSharedApi(this);
+            _sharedApi = new(() => new ToobitSocketClientUsdtFuturesSharedApi(this));
 
             RegisterPeriodicQuery("Ping",
                 TimeSpan.FromSeconds(30),
@@ -113,9 +113,9 @@ namespace Toobit.Net.Clients.UsdtFuturesApi
             => new ToobitAuthenticationProvider(credentials);
 
         /// <inheritdoc />
-        public IToobitSocketClientUsdtFuturesApiShared SharedClient => _sharedApi;
+        public IToobitSocketClientUsdtFuturesApiShared SharedClient => _sharedApi.Value;
         /// <inheritdoc />
-        public IToobitSocketClientUsdtFuturesSharedApi SharedApi => _sharedApi;
+        public IToobitSocketClientUsdtFuturesSharedApi SharedApi => _sharedApi.Value;
 
         /// <inheritdoc />
         public Task<WebSocketResult<UpdateSubscription>> SubscribeToTradeUpdatesAsync(string symbol, Action<DataEvent<ToobitTradeUpdate[]>> onMessage, CancellationToken ct = default)

@@ -25,7 +25,7 @@ namespace Toobit.Net.Clients.UsdtFuturesApi
     internal partial class ToobitRestClientUsdtFuturesApi : RestApiClient<ToobitEnvironment, ToobitAuthenticationProvider, ToobitCredentials>, IToobitRestClientUsdtFuturesApi
     {
         #region fields 
-        private readonly ToobitRestClientUsdtFuturesSharedApi _sharedApi;
+        private readonly Lazy<ToobitRestClientUsdtFuturesSharedApi> _sharedApi;
 
         protected override ErrorMapping ErrorMapping => ToobitErrors.Errors;
         protected override IRestMessageHandler MessageHandler { get; } = new ToobitRestMessageHandler(ToobitErrors.Errors);
@@ -55,7 +55,7 @@ namespace Toobit.Net.Clients.UsdtFuturesApi
             ExchangeData = new ToobitRestClientUsdtFuturesApiExchangeData(_logger, this);
             Trading = new ToobitRestClientUsdtFuturesApiTrading(_logger, this);
 
-            _sharedApi = new ToobitRestClientUsdtFuturesSharedApi(this);
+            _sharedApi = new(() => new ToobitRestClientUsdtFuturesSharedApi(this));
         }
         #endregion
 
@@ -96,9 +96,9 @@ namespace Toobit.Net.Clients.UsdtFuturesApi
             => ToobitExchange.FormatSymbol(baseAsset, quoteAsset, tradingMode, deliverDate);
 
         /// <inheritdoc />
-        public IToobitRestClientUsdtFuturesApiShared SharedClient => _sharedApi;
+        public IToobitRestClientUsdtFuturesApiShared SharedClient => _sharedApi.Value;
         /// <inheritdoc />
-        public IToobitRestClientUsdtFuturesSharedApi SharedApi => _sharedApi;
+        public IToobitRestClientUsdtFuturesSharedApi SharedApi => _sharedApi.Value;
 
     }
 }
