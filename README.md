@@ -222,6 +222,11 @@ Make a one time donation in a crypto currency of your choice. If you prefer to d
 Alternatively, sponsor me on Github using [Github Sponsors](https://github.com/sponsors/JKorf). 
 
 ## Release notes
+* Version 4.11.0 - 17 Dec 2026
+    * Updated CryptoExchange.Net to v13.9.0
+    * Updated Shared API implementations to Lazy to reduce overhead when not used
+    * Added MinWithdrawPrecision to ToobitAssetNetwork model
+
 * Version 4.10.0 - 08 Dec 2026
     * Updated CryptoExchange.Net to v13.6.0
     * Added BrokerId option
