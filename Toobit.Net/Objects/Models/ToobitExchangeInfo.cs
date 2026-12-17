@@ -341,7 +341,7 @@ namespace Toobit.Net.Objects.Models
     }
 
     /// <summary>
-    /// 
+    /// Network info
     /// </summary>
     public record ToobitAssetNetwork
     {
@@ -380,6 +380,11 @@ namespace Toobit.Net.Objects.Models
         /// </summary>
         [JsonPropertyName("allowWithdraw")]
         public bool AllowWithdraw { get; set; }
+        /// <summary>
+        /// ["<c>minWithdrawPrecision</c>"] Min withdraw precision
+        /// </summary>
+        [JsonPropertyName("minWithdrawPrecision")]
+        public int MinWithdrawPrecision { get; set; }
     }
 
 
