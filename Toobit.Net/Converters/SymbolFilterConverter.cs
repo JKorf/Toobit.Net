@@ -88,13 +88,9 @@ namespace Toobit.Net.Converters
             return (T)(object)result;
         }
 
-#if NET5_0_OR_GREATER
-        [UnconditionalSuppressMessage("AssemblyLoadTrimming", "IL3050:RequiresUnreferencedCode", Justification = "JsonSerializerOptions provided here has TypeInfoResolver set")]
-        [UnconditionalSuppressMessage("AssemblyLoadTrimming", "IL2026:RequiresUnreferencedCode", Justification = "JsonSerializerOptions provided here has TypeInfoResolver set")]
-#endif
         public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options)
         {
-            JsonSerializer.Serialize<T>(writer, value, SerializerOptions.WithConverters(ToobitExchange._serializerContext));
+            JsonSerializer.Serialize(writer, value, (JsonTypeInfo<T>)SerializerOptions.WithConverters(ToobitExchange._serializerContext).GetTypeInfo(typeof(T)));
         }
     }
 }
